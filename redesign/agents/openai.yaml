@@ -1,0 +1,14 @@
+interface:
+  display_name: Redesign
+  short_description: Transforme prints em protótipos interativos e responsivos
+  default_prompt: Use $redesign para analisar este print e criar um protótipo HTML
+    com capturas para desktop e celular.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true
