@@ -57,7 +57,11 @@ def gerar(doc, destino, simular=False):
         titulo = estilo("#163248", "white", 18, bold=True)
         cab = estilo("#254B63", "white", 13, bold=True)
         voltar = estilo("#096B62", "white", 11, align="center", underline=True)
-        link = estilo(cor="#075F86", tam=13, underline=True)
+        links = [estilo(bg, "#075F86", 13, underline=True) for bg in ("#FFFFFF", "#F1F6F9")]
+        destaque = estilo("#096B62", "white", 16, bold=True)
+        centro = estilo("#254B63", "white", 14, align="center", bold=True)
+        feitos_fmt = estilo("#DCEDEB", "#12544F", 13, align="center", bold=True,
+                            num_format='0" feitos"')
         bloco = estilo("#DCEDEB", "#12544F", bold=True)
         normal = estilo(tam=12)
         caixa = estilo(cor="#096B62", align="center", checkbox=True)
@@ -65,37 +69,47 @@ def gerar(doc, destino, simular=False):
         recuos = {}
         painel = wb.add_worksheet("Painel")
         painel.hide_gridlines(2)
-        painel.set_column("A:A", 39)
+        painel.set_column_pixels("A:A", 347)
         painel.set_column("B:D", 12, None, {"hidden": True})
-        painel.set_column("E:E", 13)
+        painel.set_column_pixels("E:E", 107)
         painel.set_column_pixels("F:DA", 5)
-        painel.set_default_row(29)
+        painel.set_default_row(28)
+        painel.set_landscape()
+        painel.fit_to_pages(1, 0)
         nome = ("SIMULAÇÃO | " if simular else "") + doc["titulo"]
-        painel.merge_range("A1:DA1", nome, titulo)
-        painel.set_row(0, 38 * (1 + len(nome)//65))
-        painel.write_row("A2", ["Disciplina", "Total", "Estudados", "Pendentes"], cab)
-        painel.merge_range("E2:DA2", "Conclusão", cab)
+        topo = "  " + (nome if simular else nome.replace(" | ", "   |   ")) + "   •   Progresso dos estudos"
+        painel.merge_range("A1:DA1", topo, estilo("#163248", "white", 19, bold=True))
+        painel.set_row(0, 42 * len(textwrap.wrap(topo, 68)))
+        painel.set_row(1, 32)
+        painel.set_row(3, 9)
+        painel.write_row("A2", ["  Disciplina", "Total", "Estudados", "Pendentes"], cab)
+        painel.merge_range("E2:DA2", "Conclusão", estilo("#254B63", "white", 13, bold=True, align="center"))
         barras = [(lo, hi, wb.add_format({"bg_color": cor})) for lo, hi, cor in CORES]
-        fundos = [estilo(bg, cor, 13, bold=True, align="center", num_format="0.0%")
-                  for bg, cor in [("#E4EDF4", "#18354A"), ("#C6E1E0", "#12544F"),
-                                  ("#163248", "#FFFFFF")]]
+        bordas = dict(top=2, bottom=2, top_color="#FFFFFF", bottom_color="#FFFFFF")
+        fundos = [estilo(bg, cor, tam, bold=True, align="center", num_format="0.0%",
+                         **(bordas if tam != 16 else {}))
+                  for bg, cor, tam in [("#E4EDF4", "#18354A", 13), ("#C6E1E0", "#12544F", 14),
+                                       ("#163248", "#FFFFFF", 16)]]
+        trilhas = [estilo(bg, **bordas) for bg in ("#E4EDF4", "#C6E1E0", "#284760")]
 
         def linha(i, rotulo, total, feitos, n, k, tipo):
+            altura = (28, 32, 42)[tipo]
+            painel.set_row(i-1, altura * len(textwrap.wrap(rotulo, (35, 32, 28)[tipo])))
             if tipo:
-                painel.write(f"A{i}", rotulo, bloco if tipo == 1 else cab)
+                painel.write(f"A{i}", rotulo, bloco if tipo == 1 else destaque)
             painel.write_formula(f"B{i}", total, None, n)
             painel.write_formula(f"C{i}", feitos, None, k)
             painel.write_formula(f"D{i}", f"=B{i}-C{i}", None, n-k)
             painel.write_formula(f"E{i}", f"=IF(B{i}=0,0,C{i}/B{i})", fundos[tipo], k/n)
             for col in range(5, 105):
-                painel.write_blank(i-1, col, None, fundos[tipo])
+                painel.write_blank(i-1, col, None, trilhas[tipo])
             for lo, hi, fmt in barras:
                 formula = (f"=AND($E{i}>={lo}/100,$E{i}<{hi}/100,"
                            f"COLUMN()-5<=ROUND($E{i}*100,0))")
                 painel.conditional_format(f"F{i}:DA{i}", {
                     "type": "formula", "criteria": formula, "format": fmt})
 
-        i, indice, grupos, refs = 4, 0, [], []
+        i, indice, grupos, refs = 5, 0, [], []
         for grupo in doc["grupos"]:
             inicio = i
             i += 1
@@ -114,17 +128,20 @@ def gerar(doc, destino, simular=False):
                 refs.append((aba, d["referencia"]))
                 s = wb.add_worksheet(aba)
                 s.hide_gridlines(2)
-                s.set_column("A:A", 112)
-                s.set_column("B:B", 21)
-                s.set_default_row(32)
+                s.set_column_pixels("A:A", 920)
+                s.set_column_pixels("B:B", 136)
+                s.set_default_row(31)
+                s.set_row(1, 29)
+                s.set_row(2, 29)
                 s.write("A1", d["nome"], titulo)
                 s.set_row(0, 32 * (1 + len(d["nome"])//55))
                 s.write_url("B1", "internal:'Painel'!A1", voltar, "Voltar ao Painel")
                 label = grupo["nome"].replace('"', '""')
                 s.write_formula("A2", f'="{label} | "&COUNTA(A4:A1048576)&" itens"',
-                                normal, f'{grupo["nome"]} | {n} itens')
-                s.write_formula("B2", "=COUNTIF(B4:B1048576,TRUE)", bloco, k)
-                s.write_row("A3", ["Conteúdo", "Estudado"], cab)
+                                estilo(tam=13), f'{grupo["nome"]} | {n} itens')
+                s.write_formula("B2", "=COUNTIF(B4:B1048576,TRUE)", feitos_fmt, k)
+                s.write("A3", "Conteúdo", cab)
+                s.write("B3", "Estudado", centro)
                 for j, t in enumerate(itens):
                     nivel = t.get("nivel", t["codigo"].removesuffix(".").count("."))
                     if nivel not in recuos:
@@ -134,11 +151,11 @@ def gerar(doc, destino, simular=False):
                         raise ValueError("Item maior que o limite de uma célula")
                     s.write_string(j+3, 0, texto, recuos[nivel])
                     linhas = len(textwrap.wrap(texto, max(30, 74-6*nivel)))
-                    s.set_row(j+3, min(409, 10+22*linhas))
+                    s.set_row(j+3, min(409, 10+21*linhas))
                     s.insert_checkbox(j+3, 1, j < k if simular else t.get("estudado", False), caixa)
                 s.conditional_format(f"A4:B{n+3}", {
                     "type": "formula", "criteria": "=$B4=TRUE", "format": verde})
-                painel.write_url(f"A{i}", "internal:" + ref + "A1", link, aba)
+                painel.write_url(f"A{i}", "internal:" + ref + "A1", links[(i-inicio-1) % 2], aba)
                 linha(i, aba, f"=COUNTA({ref}A4:A1048576)", f"={ref}B2", n, k, 0)
                 i += 1
             linha(inicio, grupo["nome"], f"=SUM(B{inicio+1}:B{i-1})",
@@ -150,7 +167,12 @@ def gerar(doc, destino, simular=False):
 
         n, k = sum(g[1] for g in grupos), sum(g[2] for g in grupos)
         linha(3, "Progresso geral", soma("B"), soma("C"), n, k, 2)
-        painel.merge_range(f"A{i}:DA{i}", "Cada item ou subitem marcado conta uma vez.", normal)
+        painel.set_row(i-1, 9)
+        painel.set_row(i, 28)
+        painel.merge_range(f"A{i+1}:DA{i+1}",
+                           "  Marque Estudado na aba da disciplina. Cada item ou subitem conta uma vez no percentual geral.",
+                           estilo("#EFF5F8", "#436074", 11))
+        painel.print_area(f"A1:DA{i+1}")
         fonte = wb.add_worksheet("Fonte")
         fonte.set_column("A:A", 39)
         fonte.set_column("B:B", 95)
