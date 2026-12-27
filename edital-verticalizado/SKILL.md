@@ -1,7 +1,7 @@
 ---
 name: edital-verticalizado
-version: 1.0.0
-description: Transforma editais de concurso público em edital verticalizado estruturado (tabela por tópico estudável). Aceita PDF, HTML, Markdown, DOCX, TXT ou texto colado. Entrega Markdown, CSV, XLSX ou JSON.
+version: 1.1.0
+description: Transforma editais de concurso público em edital verticalizado estruturado (tabela por tópico estudável). Aceita PDF, HTML, Markdown, DOCX, TXT ou texto colado. Entrega Markdown, CSV, XLSX ou JSON. Inclui painel Excel interativo por disciplina, caixas de seleção, auditoria e simulação.
 tags:
   - concursos
   - edital
@@ -15,6 +15,10 @@ tags:
 Extrai o conteúdo programático de um edital de concurso público e o transforma em uma tabela auditável linha a linha — uma linha por tópico estudável.
 
 ---
+
+## Modo Excel interativo
+
+Para pedidos de painel, abas por disciplina, checkboxes, auditoria de progresso ou simulação, siga [o fluxo de Excel interativo](references/excel-interativo.md) antes das regras tabulares abaixo. Nesse modo, preserve cada item oficial em uma única linha, inclusive os itens principais. Não divida listas por ponto e vírgula. O gerador usa o JSON hierárquico descrito na referência, diferente do JSON tabular do driver. Mantenha os demais formatos para quem os solicitar.
 
 ## O que é um edital verticalizado
 
@@ -113,7 +117,7 @@ O agente pode rodar o driver diretamente para processar um arquivo local:
 | Markdown | Padrão — não precisa especificar |
 | CSV (`;` como separador, UTF-8) | `driver.sh <arquivo> csv` |
 | JSON (schema validado) | `driver.sh <arquivo> json` |
-| XLSX | Solicite ao agente gerar via script Python |
+| XLSX | Para painel por disciplina, use [Excel interativo](references/excel-interativo.md) |
 
 ---
 
