@@ -42,6 +42,7 @@ Para uma pasta aberta, use a integração nativa do Excel. Em atualização, lei
 - Painel primeiro. Nomes clicáveis, percentuais visíveis, contagens auxiliares ocultas. Total de estudados dividido pelo total de itens, sem média simples de disciplinas. Cada linha vale uma unidade, independentemente dos pontos da prova.
 - Em cada disciplina, A1 título, B1 retorno, linha 2 contagens, A3 Conteúdo e B3 Estudado. Use recuos progressivos, texto quebrado, títulos 18 pt e corpo 14 pt. Caixas nativas em B4 em diante. Regra =$B4=TRUE em A:B na área de dados. O fundo verde-claro desaparece ao desmarcar.
 - Use barras proporcionais de 100 segmentos e valores numéricos em E. Vermelho abaixo de 25%, laranja a partir de 25%, amarelo de 50%, verde-claro de 75% e verde de 90%. Em zero mantenha fundo vazio. Em Fonte registre documentos, recortes e totais dinâmicos.
+- No Painel, use alturas de 42, 32 e 42 pt para título, cabeçalho e progresso geral. Reserve 9 pt em branco após o geral e antes do rodapé. Use grupos de 32 pt e disciplinas de 28 pt, ampliando linhas com texto longo. Reinicie a alternância branco e azul-claro em cada grupo. Separe as barras com bordas brancas médias acima e abaixo, sem dividir os 100 segmentos verticais. Centralize Conclusão sobre percentual e barra. Confira a prévia com progresso simulado e a posição dinâmica do rodapé.
 - Ao incluir linhas, estenda controles, fórmulas e intervalos. Preserve recursos nativos. Em ambientes sem suporte a caixas interativas, informe a limitação.
 
 ## 4. Teste e entregue
